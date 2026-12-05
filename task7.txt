@@ -1,0 +1,484 @@
+1. Working with Different File Formats:
+
+What is File Handling?
+
+---> File handling in Java is the process of creating, reading, writing, updating and deleting files using Java programs.
+
+Java provides classes and methods through the java.io and java.nio.file packages.
+
+Different File Formats:
+
+File 
+Format	Description	         Example
+TXT	Stores plain text	 notes.txt
+CSV	Stores data separated by commas	students.csv
+JSON	Stores structured data	 students.json
+XML	Stores data using tags	 students.xml
+PDF	Stores formatted documents	report.pdf
+DAT	Commonly used for binary or
+       application-specific data	data.dat
+
+Important Java Classes:
+
+- File – Represents files and directories.
+- FileReader – Reads character data.
+- FileWriter – Writes character data.
+- FileInputStream – Reads binary data.
+- FileOutputStream – Writes binary data.
+- BufferedReader – Reads text efficiently.
+- BufferedWriter – Writes text efficiently.
+
+Example: Creating and writing a text file
+
+
+import java.io.*;
+
+class Demo {
+    public static void main(String[] args) throws IOException {
+
+        FileWriter fw = new FileWriter("student.txt");
+
+        fw.write("Name: Rahul\n");
+        fw.write("Age: 22\n");
+        fw.write("Course: Java");
+
+        fw.close();
+
+        System.out.println("File Created Successfully");
+    }
+}
+
+
+Output:
+File Created Successfully
+
+
+
+2. Object Serialization and Deserialization:
+
+1] What is Serialization?
+--> Serialization is the process of converting a Java object into a byte stream so that it can be stored in a file or transferred over a network.
+2] What is Deserialization?
+--> Deserialization is the reverse process of serialization. It converts a byte stream back into a Java object.
+
+Important               Classes
+Class / Interface	Purpose
+Serializable	        Marks a class as serializable
+ObjectOutputStream	Writes objects
+ObjectInputStream	Reads objects
+FileOutputStream	Creates output file stream
+FileInputStream	        Reads input file stream
+
+Serialization Syntax:
+
+ObjectOutputStream out =
+    new ObjectOutputStream(
+        new FileOutputStream("student.dat"));
+
+out.writeObject(obj);
+out.close();
+
+
+Deserialization Syntax
+ObjectInputStream in =
+    new ObjectInputStream(
+        new FileInputStream("student.dat"));
+
+Student s = (Student) in.readObject();
+in.close();
+
+
+Example:
+
+import java.io.*;
+
+class Student implements Serializable {
+
+    int id;
+    String name;
+
+    Student(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+}
+
+class Demo {
+    public static void main(String[] args) throws Exception {
+
+        Student s = new Student(101, "Rahul");
+
+        // Serialization
+        ObjectOutputStream out =
+            new ObjectOutputStream(
+                new FileOutputStream("student.dat"));
+
+        out.writeObject(s);
+        out.close();
+
+        System.out.println("Object Serialized");
+
+        // Deserialization
+        ObjectInputStream in =
+            new ObjectInputStream(
+                new FileInputStream("student.dat"));
+
+        Student obj = (Student) in.readObject();
+        in.close();
+
+        System.out.println("ID: " + obj.id);
+        System.out.println("Name: " + obj.name);
+    }
+}
+
+
+Output:
+Object Serialized
+ID: 101
+Name: Rahul
+
+
+Advantages:
+
+1. Saves objects permanently in files.
+2. Supports transferring objects over networks.
+3. Makes object storage easier.
+4. Helps restore previously saved application data.
+Important: A class must implement Serializable. Also, use serialVersionUID in production code to control serialization compatibility. Static and transient fields are not serialized as ordinary object state.
+
+3. BufferedReader and BufferedWriter:
+
+1] What is BufferedReader?
+--> BufferedReader is a Java class used to read text efficiently by temporarily storing data in a memory buffer.
+
+It belongs to the java.io package.
+
+Important Methods:
+Method   	Description
+read()    	Reads a single character
+readLine()	Reads one complete line
+ready()	        Checks whether the stream is ready
+close()  	Closes the reader
+
+Syntax:
+BufferedReader br =
+    new BufferedReader(new FileReader("data.txt"));
+
+
+What is BufferedWriter?
+BufferedWriter is used to write text efficiently by temporarily storing characters in a buffer before sending them to the file.
+
+Important Methods:
+Method	Description
+write()	Writes characters
+newLine()	Adds a new line
+flush()	Writes buffered data
+close()	Closes the writer
+
+Syntax:
+BufferedWriter bw =
+    new BufferedWriter(new FileWriter("data.txt"));
+
+
+Example
+import java.io.*;
+
+class Demo {
+    public static void main(String[] args) throws IOException {
+
+        BufferedWriter bw =
+            new BufferedWriter(new FileWriter("data.txt"));
+
+        bw.write("Welcome to Java");
+        bw.newLine();
+        bw.write("File Handling");
+
+        bw.close();
+
+        BufferedReader br =
+            new BufferedReader(new FileReader("data.txt"));
+
+        String line;
+
+        while ((line = br.readLine()) != null) {
+            System.out.println(line);
+        }
+
+        br.close();
+    }
+}
+
+
+Output:
+Welcome to Java
+File Handling
+
+
+Difference Between BufferedReader and BufferedWriter
+BufferedReader	BufferedWriter
+Reads data	Writes data
+Uses readLine()	Uses newLine()
+Reads text files	Writes text files
+Improves reading efficiency	Improves writing efficiency
+
+
+4. Working with CSV and JSON Files
+A. CSV File
+CSV stands for Comma-Separated Values.
+
+It is a file format used to store tabular data in rows and columns.
+
+Example of students.csv:
+ID,Name,Marks
+101,Rahul,85
+102,Amit,90
+103,Sneha,95
+
+
+Characteristics of CSV
+- Stores data in rows and columns.
+- Values are commonly separated by commas.
+- Easy to read and edit.
+- Supported by Excel and database applications.
+Reading CSV Using Java:
+import java.io.*;
+
+class Demo {
+    public static void main(String[] args) throws IOException {
+
+        BufferedReader br =
+            new BufferedReader(new FileReader("students.csv"));
+
+        String line;
+
+        while ((line = br.readLine()) != null) {
+            String[] data = line.split(",");
+
+            for (String value : data) {
+                System.out.print(value + " ");
+            }
+
+            System.out.println();
+        }
+
+        br.close();
+    }
+}
+
+
+Note: split(",") is suitable only for simple CSV files. Real CSV files may contain quoted commas and escaped characters, so use a CSV library for complex files.
+B. JSON File
+JSON stands for JavaScript Object Notation.
+
+It is a lightweight format used to store and exchange structured data.
+
+Example of students.json:
+{
+    "id": 101,
+    "name": "Rahul",
+    "course": "Java",
+    "marks": 85
+}
+
+
+Characteristics of JSON:
+
+- Stores data in key-value pairs.
+- Supports objects and arrays.
+- Easy to read and understand.
+- Commonly used in REST APIs.
+- Language-independent.
+Working with JSON in Java
+Java does not include a built-in general-purpose JSON parser. Libraries such as Jackson and Gson are commonly used.
+
+Example using Gson:
+import com.google.gson.Gson;
+
+class Student {
+    int id;
+    String name;
+
+    Student(int id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+}
+
+class Demo {
+    public static void main(String[] args) {
+
+        Gson gson = new Gson();
+
+        Student s = new Student(101, "Rahul");
+
+        // Convert Java object into JSON
+        String json = gson.toJson(s);
+
+        System.out.println(json);
+
+        // Convert JSON into Java object
+        Student obj = gson.fromJson(json, Student.class);
+
+        System.out.println(obj.id);
+        System.out.println(obj.name);
+    }
+}
+
+
+Output:
+{"id":101,"name":"Rahul"}
+101
+Rahul
+
+
+This example requires the Gson library in your project.
+Difference Between CSV and JSON
+Feature	CSV	JSON
+Full form	Comma-Separated Values	JavaScript Object Notation
+Structure	Rows and columns	Key-value pairs
+Complexity	Simple	More flexible
+Data types	Primarily text values	Strings, numbers, booleans, arrays and objects
+Usage	Spreadsheet data	APIs and structured data
+
+
+5. File and Directory Operations
+Java provides the File class and Files utility class to perform file and directory operations.
+Important File Class Methods
+Method	Description
+createNewFile()	Creates a new file
+mkdir()	Creates a directory
+mkdirs()	Creates directories and parent directories
+exists()	Checks whether a file exists
+delete()	Deletes a file or empty directory
+getName()	Returns the file name
+getAbsolutePath()	Returns the absolute path
+length()	Returns file size
+isFile()	Checks whether it is a file
+isDirectory()	Checks whether it is a directory
+list()	Lists directory contents
+
+Example
+import java.io.*;
+
+class Demo {
+    public static void main(String[] args) throws IOException {
+
+        File folder = new File("JavaFolder");
+
+        if (folder.mkdir()) {
+            System.out.println("Folder Created");
+        }
+
+        File file = new File(folder, "student.txt");
+
+        if (file.createNewFile()) {
+            System.out.println("File Created");
+        }
+
+        System.out.println("File Name: " + file.getName());
+        System.out.println("File Exists: " + file.exists());
+        System.out.println("Absolute Path: " +
+                           file.getAbsolutePath());
+        System.out.println("Is File: " + file.isFile());
+        System.out.println("Is Directory: " + folder.isDirectory());
+    }
+}
+
+
+Output:
+Folder Created
+File Created
+File Name: student.txt
+File Exists: true
+Absolute Path: .../JavaFolder/student.txt
+Is File: true
+Is Directory: true
+
+
+The absolute path depends on your computer.
+Applications
+- Creating folders for projects.
+- Managing student records.
+- Deleting unnecessary files.
+- Organizing documents.
+- Checking file availability.
+
+6. Resource Management with Try-with-Resources
+What is Try-with-Resources?
+Try-with-resources is a Java feature introduced in Java 7 that automatically closes resources after they are used.
+
+Resources such as files, readers, writers and database connections should be closed after use.
+Why Do We Use It?
+Without try-with-resources, we need to close resources manually using close().
+
+If an exception occurs, closing resources manually can become difficult.
+
+Try-with-resources automatically closes resources, even when an exception occurs.
+Syntax
+try (ResourceType resource = new ResourceType()) {
+
+    // Perform operations
+
+} catch (Exception e) {
+
+    System.out.println(e.getMessage());
+
+}
+
+
+Example Without Try-with-Resources
+import java.io.*;
+
+class Demo {
+    public static void main(String[] args) throws IOException {
+
+        FileReader fr = new FileReader("data.txt");
+
+        try {
+            int ch;
+
+            while ((ch = fr.read()) != -1) {
+                System.out.print((char) ch);
+            }
+
+        } finally {
+            fr.close();
+        }
+    }
+}
+
+
+Example With Try-with-Resources
+import java.io.*;
+
+class Demo {
+    public static void main(String[] args) {
+
+        try (FileReader fr = new FileReader("data.txt")) {
+
+            int ch;
+
+            while ((ch = fr.read()) != -1) {
+                System.out.print((char) ch);
+            }
+
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+}
+
+
+Advantages
+1. Automatically closes resources.
+2. Reduces unnecessary code.
+3. Prevents resource leaks.
+4. Makes programs easier to maintain.
+5. Works with resources implementing AutoCloseable.
+Difference Between Normal Try and Try-with-Resources
+Normal Try	Try-with-Resources
+May require manual closing	Automatically closes resources
+More code	Less code
+Requires careful resource management	Simplifies resource management
+Can use finally for closing	Closing is automatic
+
